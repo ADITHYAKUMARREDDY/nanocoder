@@ -50,6 +50,11 @@ test('updateCommand: runs update command when installed via npm', async t => {
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -91,6 +96,11 @@ test('updateCommand: reports when the update command ran but the installed versi
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -134,6 +144,11 @@ test('updateCommand: homebrew installs report success without a version re-check
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -175,6 +190,11 @@ test('updateCommand: pnpm installs report success without a version re-check', a
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -212,6 +232,11 @@ test('updateCommand: does not run execute_bash for nix installations', async t =
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -246,6 +271,11 @@ test('updateCommand: handles execute_bash failure with error message', async t =
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
@@ -416,6 +446,11 @@ test('updateCommand: handles edge case when both updateCommand and updateMessage
 				version: '99.99.99',
 				name: '@nanocollective/nanocoder',
 			}),
+			text: async () =>
+				JSON.stringify({
+					version: '99.99.99',
+					name: '@nanocollective/nanocoder',
+				}),
 		} as unknown as Response;
 	}) as typeof fetch;
 
