@@ -2,7 +2,11 @@ import type {CompressionMode} from '@/types/config';
 import type {Message} from '@/types/core';
 import type {Tokenizer} from '@/types/tokenization';
 import {stripTurnContext} from '@/utils/turn-context';
-import {filterModelFacing, isModelFacing} from '../message-visibility';
+import {
+	filterModelFacing,
+	includeInModelContext,
+	isModelFacing,
+} from '../message-visibility';
 
 /**
  * Compression configuration constants
@@ -113,7 +117,7 @@ export function compressMessages(
 	for (let i = messages.length - 1; i >= 0; i--) {
 		const msg = messages[i];
 		if (msg.role === 'system') continue;
-		if (isModelFacing(msg)) {
+		if (includeInModelContext(msg)) {
 			modelFacingRecentCount++;
 		}
 		splitIndex = i;
@@ -159,7 +163,7 @@ export function compressMessages(
 		keyDecisions: countKeyDecisions(compressed),
 		fileModifications: countFileModifications(compressed),
 		toolResults: countToolResults(compressed),
-		recentMessages: recentMessages.filter(isModelFacing).length,
+		recentMessages: recentMessages.filter(includeInModelContext).length,
 	};
 
 	return {

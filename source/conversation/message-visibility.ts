@@ -19,3 +19,12 @@ export function isModelFacing(message: Message): boolean {
 export function filterModelFacing(messages: Message[]): Message[] {
 	return messages.filter(isModelFacing);
 }
+
+/**
+ * Shared decision for whether one message belongs in model context.
+ * Token accounting and compaction both call this so a new visibility flag
+ * cannot update one path and miss the other.
+ */
+export function includeInModelContext(message: Message): boolean {
+	return filterModelFacing([message]).length === 1;
+}

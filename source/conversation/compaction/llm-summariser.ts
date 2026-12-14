@@ -2,7 +2,7 @@ import {stripThinkTags} from '@/tool-calling/index';
 import type {LLMClient, Message} from '@/types/core';
 import type {Tokenizer} from '@/types/tokenization';
 import {stripTurnContext} from '@/utils/turn-context';
-import {isModelFacing} from '../message-visibility';
+import {includeInModelContext} from '../message-visibility';
 import {COMPRESSION_CONSTANTS} from './message-compression';
 
 export interface SummariseWithLLMParams {
@@ -129,7 +129,7 @@ export async function summariseWithLLM(
 			recent.push(msg);
 		} else if (msg.compactionSummary) {
 			priorSummaries.push(msg);
-		} else if (isModelFacing(msg)) {
+		} else if (includeInModelContext(msg)) {
 			compressible.push(msg);
 		}
 		// Display-only notices inside the compressed segment are dropped, not

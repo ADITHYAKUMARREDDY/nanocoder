@@ -1,6 +1,10 @@
 import test from 'ava';
 import type {Message} from '@/types/core';
-import {filterModelFacing, isModelFacing} from './message-visibility';
+import {
+	filterModelFacing,
+	includeInModelContext,
+	isModelFacing,
+} from './message-visibility';
 
 test('isModelFacing treats an unmarked message as model-facing', t => {
 	t.true(isModelFacing({role: 'user', content: 'hi'}));
@@ -25,6 +29,19 @@ test('filterModelFacing keeps order and drops only the marked messages', t => {
 	];
 
 	t.deepEqual(filterModelFacing(messages), [messages[0], messages[2]]);
+});
+
+test('includeInModelContext matches filterModelFacing for one message', t => {
+	const visible: Message = {role: 'user', content: 'go'};
+	const hidden: Message = {
+		role: 'assistant',
+		content: 'notice',
+		displayOnly: true,
+	};
+	t.is(includeInModelContext(visible), filterModelFacing([visible]).length === 1);
+	t.is(includeInModelContext(hidden), filterModelFacing([hidden]).length === 1);
+	t.true(includeInModelContext(visible));
+	t.false(includeInModelContext(hidden));
 });
 
 test('filterModelFacing does not mutate its input', t => {

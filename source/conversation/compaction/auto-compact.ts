@@ -16,7 +16,7 @@ import type {AISDKCoreTool, LLMClient, Message} from '@/types/core';
 import type {Tokenizer} from '@/types/tokenization';
 import {calculateToolDefinitionsTokensFromDefs} from '@/usage/calculator';
 import {getLogger} from '@/utils/logging';
-import {filterModelFacing} from '../message-visibility';
+import {filterModelFacing, includeInModelContext} from '../message-visibility';
 import {
 	autoCompactSessionOverrides,
 	resetAutoCompactSession as resetAutoCompactSessionOverrides,
@@ -213,10 +213,8 @@ export async function performAutoCompact(
 		const allMessages = [systemMessage, ...messages];
 		let systemTokens = 0;
 		let conversationTokens = 0;
-		for (const msg of filterModelFacing([
-			...allMessages,
-			...countOnlyMessages,
-		])) {
+		for (const msg of [...allMessages, ...countOnlyMessages]) {
+			if (!includeInModelContext(msg)) continue;
 			const tokens = tokenizer.countTokens(msg);
 			if (msg.role === 'system') {
 				systemTokens += tokens;
