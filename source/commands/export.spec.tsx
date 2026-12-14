@@ -186,6 +186,33 @@ test('exportCommand uses a JSON filename supplied after --json', async t => {
 	);
 });
 
+test('exportCommand honours --json after the filename', async t => {
+	fs.writeFile = originalWriteFile;
+	const filename = `trailing-json-${process.pid}`;
+	const filepath = path.join(process.cwd(), filename);
+	t.teardown(() => fs.rm(filepath, {force: true}));
+
+	await exportCommand.handler([filename, '--json'], testMessages, testMetadata);
+
+	const content = await fs.readFile(filepath, 'utf8');
+	t.deepEqual(
+		JSON.parse(content).messages,
+		JSON.parse(JSON.stringify(testMessages)),
+	);
+	t.false(content.includes('# Nanocoder Chat Export'));
+});
+
+test('exportCommand rejects an unknown flag without writing a file', async t => {
+	const result = await exportCommand.handler(
+		['--josn'],
+		testMessages,
+		testMetadata,
+	);
+	const rendered = JSON.stringify(result);
+	t.regex(rendered, /Unknown export flag: --josn/);
+	t.is(mockWriteFileCalls.length, 0);
+});
+
 test('exportCommand treats --json as JSON even with a non-JSON filename', async t => {
 	fs.writeFile = originalWriteFile;
 	const filename = `explicit-flag-export-${process.pid}.md`;

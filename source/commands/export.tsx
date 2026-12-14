@@ -109,13 +109,26 @@ export const exportCommand: Command = {
 		messages: Message[],
 		{provider, model, tokens},
 	) => {
-		const jsonFlag = args[0] === '--json';
-		// Everything after the flag is the file name. The dispatcher splits the
+		const unknownFlag = args.find(
+			arg => arg.startsWith('--') && arg !== '--json',
+		);
+		if (unknownFlag) {
+			return React.createElement(ExportError, {
+				key: generateKey('export'),
+				message: `Unknown export flag: ${unknownFlag}. Use --json, optionally with a filename.`,
+			});
+		}
+		// --json may appear before or after the filename.
+		const jsonFlag = args.includes('--json');
+		// Remaining arguments are the file name. The dispatcher splits the
 		// message on whitespace, so a name with spaces arrives as several
 		// arguments: join them back into one path and drop one pair of quotes
 		// the user may have typed around it.
 		const requestedPath = unquote(
-			(jsonFlag ? args.slice(1) : args).join(' ').trim(),
+			args
+				.filter(arg => arg !== '--json')
+				.join(' ')
+				.trim(),
 		);
 		const userProvided = Boolean(requestedPath);
 		const jsonRequested = jsonFlag || isJsonExport(requestedPath);
