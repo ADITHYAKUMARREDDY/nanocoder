@@ -580,6 +580,12 @@ export const PROVIDER_TEMPLATES: ProviderTemplate[] = [
 		apiKeyPrompt: 'GMI Cloud API Key (from console.gmicloud.ai)',
 	}),
 	apiKeyTemplate({
+		id: 'iteracompute',
+		name: 'IteraCompute',
+		baseUrl: 'https://api.iteracompute.com/v1',
+		apiKeyPrompt: 'IteraCompute API Key (from iteracompute.com)',
+	}),
+	apiKeyTemplate({
 		id: 'popnow',
 		name: 'PopNow',
 		baseUrl: 'https://api.popnow.ai/v1',

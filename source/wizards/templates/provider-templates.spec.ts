@@ -557,6 +557,37 @@ test('gmi-cloud template: builds an OpenAI-compatible provider config', t => {
 	);
 });
 
+test('iteracompute template: builds an OpenAI-compatible provider config', t => {
+	const template = PROVIDER_TEMPLATES.find(item => item.id === 'iteracompute');
+	t.is(template?.name, 'IteraCompute');
+
+	t.deepEqual(
+		template!.buildConfig({
+			providerName: '',
+			apiKey: 'test-key',
+			model: 'model-a, model-b',
+		}),
+		{
+			name: 'IteraCompute',
+			baseUrl: 'https://api.iteracompute.com/v1',
+			apiKey: 'test-key',
+			models: ['model-a', 'model-b'],
+		},
+	);
+});
+
+test('iteracompute template: requires a masked API key and has no model default', t => {
+	const template = PROVIDER_TEMPLATES.find(item => item.id === 'iteracompute');
+	const keyField = template?.fields.find(field => field.name === 'apiKey');
+	const modelField = template?.fields.find(field => field.name === 'model');
+
+	t.true(keyField?.required);
+	t.true(keyField?.sensitive);
+	t.is(keyField?.default, undefined);
+	t.true(modelField?.required);
+	t.is(modelField?.default, '');
+});
+
 test('gmi-cloud template: requires a masked API key and has no model default', t => {
 	const template = PROVIDER_TEMPLATES.find(t => t.id === 'gmi-cloud');
 	const keyField = template?.fields.find(field => field.name === 'apiKey');
