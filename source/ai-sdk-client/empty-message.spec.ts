@@ -99,6 +99,22 @@ test('isEmptyAssistantMessage - assistant with single character content is not e
 	t.false(isEmptyAssistantMessage(message));
 });
 
+test('isEmptyAssistantMessage - assistant with blank text parts is empty', t => {
+	const message: TestableMessage = {
+		role: 'assistant',
+		content: [{type: 'text', text: ''}, {type: 'text', text: '   '}],
+	};
+	t.true(isEmptyAssistantMessage(message));
+});
+
+test('isEmptyAssistantMessage - assistant with a non-text part is not empty', t => {
+	const message: TestableMessage = {
+		role: 'assistant',
+		content: [{type: 'text', text: ''}, {type: 'image', image: 'abc'}],
+	};
+	t.false(isEmptyAssistantMessage(message));
+});
+
 test('isEmptyAssistantMessage - assistant with array content is not empty', t => {
 	const message: TestableMessage = {
 		role: 'assistant',

@@ -26,7 +26,21 @@ export function isEmptyAssistantMessage(message: TestableMessage): boolean {
 	}
 	// Check for content - handle both string and array content formats
 	const hasContent = Array.isArray(message.content)
-		? message.content.length > 0
+		? message.content.some(part => {
+				if (typeof part === 'string') {
+					return part.trim().length > 0;
+				}
+				if (!part || typeof part !== 'object') {
+					return false;
+				}
+				const record = part as {type?: string; text?: unknown};
+				if (record.type === 'text' || typeof record.text === 'string') {
+					return (
+						typeof record.text === 'string' && record.text.trim().length > 0
+					);
+				}
+				return true;
+			})
 		: typeof message.content === 'string' && message.content.trim().length > 0;
 	// Tool calls are in a separate property for AI SDK messages
 	const hasToolCalls =
