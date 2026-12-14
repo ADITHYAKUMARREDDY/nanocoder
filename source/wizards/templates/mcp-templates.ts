@@ -273,6 +273,15 @@ export const MCP_TEMPLATES: McpTemplate[] = [
 		defaultUrl: 'https://mcp.context7.com/mcp',
 		tags: ['remote', 'context', 'information', 'http'],
 	}),
+	remoteHttpTemplate({
+		id: 'deed-page',
+		name: 'deed.page',
+		description:
+			'Publish HTML or files as a public website. Anything published is public on the web.',
+		defaultServerName: 'deed-page',
+		defaultUrl: 'https://deed.page/mcp',
+		tags: ['remote', 'publish', 'http'],
+	}),
 	{
 		id: 'github-remote',
 		name: 'GitHub (Remote)',

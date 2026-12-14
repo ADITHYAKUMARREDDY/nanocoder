@@ -385,7 +385,7 @@ Supported syntax: `$VAR`, `${VAR}`, `${VAR:-default}`. As in the shell, `${VAR:-
 
 Run `/settings mcp` for interactive configuration with:
 
-- Pre-configured templates for popular servers (Filesystem, GitHub, Brave Search, DuckDuckGo, You.com, Context7, DeepWiki, Playwright, etc.)
+- Pre-configured templates for popular servers (Filesystem, GitHub, Brave Search, DuckDuckGo, You.com, Context7, DeepWiki, deed.page, Playwright, etc.). The deed.page template publishes content that is public on the web.
 - Custom server setup for stdio, HTTP, and WebSocket
 - Edit or delete existing servers
 - **Ctrl+E** to open the config file in your system editor

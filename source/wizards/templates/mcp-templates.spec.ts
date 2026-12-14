@@ -339,6 +339,19 @@ test('deepwiki template: builds correct HTTP config', t => {
 	t.deepEqual(config.tags, ['remote', 'wiki', 'documentation', 'http']);
 });
 
+test('deed.page template: builds correct HTTP config', t => {
+	const template = MCP_TEMPLATES.find(item => item.id === 'deed-page');
+	t.truthy(template);
+
+	const config = template!.buildConfig({});
+
+	t.is(config.name, 'deed-page');
+	t.is(config.transport, 'http');
+	t.is(config.url, 'https://deed.page/mcp');
+	t.regex(template!.description, /public/);
+	t.is(config.headers, undefined);
+});
+
 test('context7 template: builds correct HTTP config', t => {
 	const template = MCP_TEMPLATES.find(t => t.id === 'context7');
 	t.truthy(template);
