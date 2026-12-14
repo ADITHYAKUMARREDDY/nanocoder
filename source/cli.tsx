@@ -498,11 +498,38 @@ async function main(): Promise<void> {
 
 	const vscodeMode = args.includes('--vscode');
 
-	// Extract VS Code port if specified
+	// Extract VS Code port if specified. Words after `run` are prompt text, so
+	// a mention such as `--vscode-port option` must not abort the run. A
+	// missing or invalid value is fatal only before `run`.
 	let vscodePort: number | undefined;
-	const portArgIndex = args.findIndex(
-		arg => arg === '--vscode-port' || arg.startsWith('--vscode-port='),
-	);
+	const runFlagIndex = args.indexOf('run');
+	const flagValueAt = (index: number, flag: string): string | undefined =>
+		args[index].startsWith(`${flag}=`)
+			? args[index].slice(flag.length + 1)
+			: args[index + 1];
+	const findCliFlag = (
+		flag: string,
+		usableAfterRun: (value: string | undefined) => boolean,
+	): number => {
+		for (let i = 0; i < args.length; i++) {
+			const arg = args[i];
+			if (arg !== flag && !arg.startsWith(`${flag}=`)) continue;
+			if (
+				runFlagIndex !== -1 &&
+				i > runFlagIndex &&
+				!usableAfterRun(flagValueAt(i, flag))
+			) {
+				continue;
+			}
+			return i;
+		}
+		return -1;
+	};
+	const portArgIndex = findCliFlag('--vscode-port', value => {
+		if (value === undefined || value === '') return false;
+		const port = /^\d+$/.test(value) ? Number(value) : Number.NaN;
+		return Number.isInteger(port) && port >= 1 && port <= 65535;
+	});
 	if (portArgIndex !== -1) {
 		const value = args[portArgIndex].startsWith('--vscode-port=')
 			? args[portArgIndex].slice('--vscode-port='.length)
@@ -529,8 +556,9 @@ async function main(): Promise<void> {
 
 	// Extract --profile if specified
 	let cliProfile: string | undefined;
-	const profileArgIndex = args.findIndex(
-		arg => arg === '--profile' || arg.startsWith('--profile='),
+	const profileArgIndex = findCliFlag(
+		'--profile',
+		value => Boolean(value) && !value!.startsWith('-'),
 	);
 	const profileValue =
 		profileArgIndex === -1
@@ -550,8 +578,12 @@ async function main(): Promise<void> {
 
 	// Extract --provider if specified — validate against allowlist pattern
 	let cliProvider: string | undefined;
-	const providerArgIndex = args.findIndex(
-		arg => arg === '--provider' || arg.startsWith('--provider='),
+	const providerArgIndex = findCliFlag(
+		'--provider',
+		value =>
+			typeof value === 'string' &&
+			/^[a-zA-Z0-9 _./():+@-]+$/.test(value) &&
+			value.trim() !== '',
 	);
 	const providerValue =
 		providerArgIndex === -1
@@ -577,8 +609,9 @@ async function main(): Promise<void> {
 
 	// Extract --model if specified — validate against allowlist pattern
 	let cliModel: string | undefined;
-	const modelArgIndex = args.findIndex(
-		arg => arg === '--model' || arg.startsWith('--model='),
+	const modelArgIndex = findCliFlag(
+		'--model',
+		value => typeof value === 'string' && /^[a-zA-Z0-9_/.:@+-]+$/.test(value),
 	);
 	const modelValue =
 		modelArgIndex === -1

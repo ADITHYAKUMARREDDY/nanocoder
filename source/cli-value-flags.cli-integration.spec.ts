@@ -157,15 +157,24 @@ test('missing and empty values of non-port flags retain unset behavior', t => {
 	}
 });
 
-test('--vscode-port rejects missing and empty values', t => {
+test('--vscode-port rejects missing and empty values before run', t => {
+	for (const option of [
+		['--vscode-port'],
+		['--vscode-port', ''],
+		['--vscode-port='],
+	]) {
+		const result = runCli([...option, 'run', 'analyze code']);
+		t.is(result.status, 1, option.join(' '));
+		t.true(result.stderr.includes('--vscode-port'), result.stderr);
+	}
+
 	for (const option of [
 		['--vscode-port'],
 		['--vscode-port', ''],
 		['--vscode-port='],
 	]) {
 		const result = runCli(['run', 'analyze code', ...option]);
-		t.is(result.status, 1, option.join(' '));
-		t.true(result.stderr.includes('--vscode-port'), result.stderr);
+		t.is(result.status, 0, `${option.join(' ')}: ${result.stderr}`);
 	}
 
 	// The shared scan runs before `run` too: an empty argument there is this
@@ -209,30 +218,54 @@ test('--context-max: m suffix is accepted', t => {
 test('fused values preserve additional equals signs for existing validation', t => {
 	for (const flag of ['--model', '--provider', '--context-max']) {
 		const result = runCli(['run', 'hello', `${flag}=123=extra`]);
-		t.is(result.status, 1);
+		if (flag === '--context-max') {
+			t.is(result.status, 1);
+			t.true(
+				result.stderr.includes(`Invalid ${flag} value: "123=extra"`),
+				result.stderr,
+			);
+			continue;
+		}
+		t.is(result.status, 0, `${flag}: ${result.stderr}`);
+		const before = runCli([`${flag}=123=extra`, 'run', 'hello']);
+		t.is(before.status, 1);
 		t.true(
-			result.stderr.includes(`Invalid ${flag} value: "123=extra"`),
-			result.stderr,
+			before.stderr.includes(`Invalid ${flag} value: "123=extra"`),
+			before.stderr,
 		);
 	}
-	// Port parsing is strict: the numeric prefix is not silently accepted.
-	const result = runCli(['run', 'hello', '--vscode-port=3000=extra', 'world']);
+	// Port parsing is strict before `run`: the numeric prefix is not silently accepted.
+	const result = runCli(['--vscode-port=3000=extra', 'run', 'hello', 'world']);
 	t.is(result.status, 1);
 	t.true(
 		result.stderr.includes('Invalid --vscode-port value: "3000=extra"'),
 		result.stderr,
 	);
+	const promptMention = runCli([
+		'run',
+		'hello',
+		'--vscode-port=3000=extra',
+		'world',
+	]);
+	t.is(promptMention.status, 0, promptMention.stderr);
 });
 
-test('--vscode-port rejects non-numeric and out-of-range values', t => {
+test('--vscode-port rejects non-numeric and out-of-range values before run', t => {
 	for (const value of ['abc', '99999', '8080abc', '0', '-1']) {
-		const result = runCli(['run', 'hello', `--vscode-port=${value}`]);
+		const result = runCli([`--vscode-port=${value}`, 'run', 'hello']);
 		t.is(result.status, 1, value);
 		t.true(
 			result.stderr.includes(`Invalid --vscode-port value: "${value}"`),
 			result.stderr,
 		);
 	}
+});
+
+test('a run prompt may mention --vscode-port without aborting', t => {
+	const mentioned = runCli(['run', 'explain', 'the', '--vscode-port', 'option']);
+	t.is(mentioned.status, 0, mentioned.stderr);
+	const invalidAfterPrompt = runCli(['run', 'fix it', '--vscode-port', 'abc']);
+	t.is(invalidAfterPrompt.status, 0, invalidAfterPrompt.stderr);
 });
 
 test('all four fused flags are removed without consuming prompt words', t => {
