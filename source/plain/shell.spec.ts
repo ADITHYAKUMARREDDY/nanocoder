@@ -137,6 +137,42 @@ function baseDeps(
 	};
 }
 
+test.serial("stream-json emits session_start and a final result line", async (t) => {
+	const shutdown: CapturedShutdown = {code: null};
+	const stdout = capturingStdout();
+	try {
+		await runPlainShell({
+			prompt: "do the thing",
+			developmentMode: "yolo",
+			trustDirectory: true,
+			outputFormat: "stream-json",
+			deps: baseDeps({
+				initializePlain: makeFakeInitializePlain(),
+				runPlainConversation: async () => ({
+					kind: "success",
+					finalText: "done",
+					reasoning: null,
+					steps: 1,
+					toolCalls: [],
+				}),
+				getShutdownManager: makeFakeShutdownManager(shutdown),
+			}),
+		});
+	} finally {
+		stdout.restore();
+	}
+
+	const lines = stdout
+		.get()
+		.split("\n")
+		.filter(Boolean)
+		.map(line => JSON.parse(line) as {type: string; finalText?: string; kind?: string});
+	t.is(lines[0]?.type, "session_start");
+	t.is(lines.at(-1)?.type, "result");
+	t.is(lines.at(-1)?.kind, "success");
+	t.is(lines.at(-1)?.finalText, "done");
+});
+
 test.serial("plain shell creates a session for artifact tools", async (t) => {
 	const shutdown: CapturedShutdown = {code: null};
 	const stdout = capturingStdout();

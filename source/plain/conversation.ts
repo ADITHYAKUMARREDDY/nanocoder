@@ -22,6 +22,11 @@ import {
 import {partitionUnknownToolCalls} from '@/hooks/chat-handler/utils/tool-filters';
 import {processToolUse} from '@/message-handler';
 import {
+	emitStreamEvent,
+	type OutputFormat,
+	truncateStreamContent,
+} from '@/plain/stream-json';
+import {
 	describeStructuredOutputFailure,
 	schemaCorrectionMessage,
 	validateStructuredOutput,
@@ -75,7 +80,7 @@ export interface RunPlainConversationOptions {
 	abortSignal: AbortSignal;
 	tune?: TuneConfig;
 	model?: string;
-	outputFormat?: 'text' | 'json';
+	outputFormat?: OutputFormat;
 	sessionId?: string;
 	workingDirectory?: string;
 	/**
@@ -224,7 +229,9 @@ async function runPlainConversationBody(
 	// call it cannot approve is refused and the model carries on without it.
 	const refuseUnapproved = getRestrictedScope() !== undefined;
 
-	const isJson = outputFormat === 'json';
+	const isStreamJson = outputFormat === 'stream-json';
+	// stream-json keeps stdout for NDJSON events, so it stays as quiet as --json.
+	const isJson = outputFormat === 'json' || isStreamJson;
 	// With a schema, stdout belongs to the validated document. Status lines
 	// still go to stderr, but streamed tokens and reasoning must not.
 	const streamToStdout = !isJson && jsonSchema === undefined;
@@ -298,6 +305,14 @@ async function runPlainConversationBody(
 		// Fall back to input+output so a missing total never reads as zero spend.
 		const turnTotal = totalTokens ?? (inputTokens ?? 0) + (outputTokens ?? 0);
 		accumulatedTotalTokens += turnTotal;
+		if (isStreamJson) {
+			emitStreamEvent({
+				type: 'usage',
+				inputTokens: inputTokens ?? 0,
+				outputTokens: outputTokens ?? 0,
+				totalTokens: turnTotal,
+			});
+		}
 		// Lifetime /stats (headless / --plain paths) with estimated cost.
 		try {
 			const {recordApiCallForStats} = await import('@/stats/record');
@@ -422,6 +437,9 @@ async function runPlainConversationBody(
 						},
 						onToken: (token: string) => {
 							accumulatedFinalText += token;
+							if (isStreamJson && token) {
+								emitStreamEvent({type: 'assistant_text', text: token});
+							}
 							if (streamToStdout) {
 								if (reasoningPrinted && !contentStarted) {
 									writeLine();
@@ -451,12 +469,30 @@ async function runPlainConversationBody(
 			onRejectedToolCalls: ({rejectedToolCalls, errorResults}) => {
 				// errorResults is paired 1:1 with rejectedToolCalls, in order.
 				for (const [index, toolCall] of rejectedToolCalls.entries()) {
+					const errorContent = errorResults[index].content;
 					toolCallsLog.push({
 						name: toolCall.function.name,
 						arguments: toolCall.function.arguments || {},
 						result: null,
-						error: errorResults[index].content,
+						error: errorContent,
 					});
+					if (isStreamJson) {
+						emitStreamEvent({
+							type: 'tool_call',
+							name: toolCall.function.name,
+							arguments: toolCall.function.arguments || {},
+						});
+						emitStreamEvent({
+							type: 'tool_result',
+							name: toolCall.function.name,
+							isError: true,
+							content: truncateStreamContent(
+								typeof errorContent === 'string'
+									? errorContent
+									: JSON.stringify(errorContent ?? null),
+							),
+						});
+					}
 				}
 			},
 			compactOptions: () => ({
@@ -736,6 +772,13 @@ async function runPlainConversationBody(
 					if (!isJson) {
 						writeStatus(`tool: ${toolCall.function.name}`);
 					}
+					if (isStreamJson) {
+						emitStreamEvent({
+							type: 'tool_call',
+							name: toolCall.function.name,
+							arguments: toolCall.function.arguments || {},
+						});
+					}
 
 					const toolResult = await processToolUse(toolCall, {
 						abortSignal,
@@ -774,6 +817,14 @@ async function runPlainConversationBody(
 						result: toolResult.isError ? null : contentStr,
 						error: toolResult.isError ? contentStr : null,
 					});
+					if (isStreamJson) {
+						emitStreamEvent({
+							type: 'tool_result',
+							name: toolCall.function.name,
+							isError: Boolean(toolResult.isError),
+							content: truncateStreamContent(contentStr),
+						});
+					}
 				}
 				return {kind: 'continue', results: toolResults};
 			},

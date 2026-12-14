@@ -267,9 +267,8 @@ export const COMPLETION_FLAGS: readonly CompletionFlag[] = [
 		name: 'output-format',
 		takesValue: true,
 		valueName: 'format',
-		values: ['text', 'json'],
-		description:
-			"Specify stdout format ('text' or 'json', run and review only)",
+		values: ['text', 'json', 'stream-json'],
+		description: "Specify stdout format ('text', 'json', or 'stream-json')",
 	},
 	{
 		name: 'json-schema',

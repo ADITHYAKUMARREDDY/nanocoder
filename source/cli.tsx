@@ -386,7 +386,7 @@ Options:
   --json              Output execution results as a single well-formed JSON object to stdout.
                       Valid with "run" (always uses the plain runtime) and "review"
                       (runs headless).
-  --output-format     Specify stdout format ('text' or 'json'). Synonym for --json.
+  --output-format     Specify stdout format ('text', 'json', or 'stream-json').
   --acp               Run as an ACP (Agent Client Protocol) server for editor integration.
                       Communicates via JSON-RPC over stdin/stdout. Refuses an untrusted
                       directory (exit code 3) unless --trust-directory is passed.
@@ -466,8 +466,10 @@ if (mcpServerMode && parsedMcpArgs && 'options' in parsedMcpArgs) {
 }
 
 // Validate output format value to prevent injection
-function isValidOutputFormat(value: unknown): value is 'text' | 'json' {
-	return value === 'text' || value === 'json';
+function isValidOutputFormat(
+	value: unknown,
+): value is 'text' | 'json' | 'stream-json' {
+	return value === 'text' || value === 'json' || value === 'stream-json';
 }
 
 async function main(): Promise<void> {
@@ -721,7 +723,7 @@ async function main(): Promise<void> {
 	}
 
 	// Extract --json or --output-format json. Accept spaced and fused formats.
-	let outputFormat: 'text' | 'json' = 'text';
+	let outputFormat: 'text' | 'json' | 'stream-json' = 'text';
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i];
 		if (arg === '--json') {
@@ -731,7 +733,7 @@ async function main(): Promise<void> {
 			const value = args[i + 1];
 			if (!isValidOutputFormat(value)) {
 				console.error(
-					`Invalid --output-format value: "${value}". Must be 'text' or 'json'.`,
+					`Invalid --output-format value: "${value}". Must be 'text', 'json', or 'stream-json'.`,
 				);
 				process.exit(1);
 			}
@@ -741,7 +743,7 @@ async function main(): Promise<void> {
 			const rawValue = arg.slice('--output-format='.length);
 			if (!isValidOutputFormat(rawValue)) {
 				console.error(
-					`Invalid --output-format value: "${rawValue}". Must be 'text' or 'json'.`,
+					`Invalid --output-format value: "${rawValue}". Must be 'text', 'json', or 'stream-json'.`,
 				);
 				process.exit(1);
 			}
@@ -984,6 +986,12 @@ async function main(): Promise<void> {
 		);
 		process.exit(1);
 	}
+	if (outputFormat === 'stream-json' && !isRunCommand) {
+		console.error(
+			'Error: --output-format stream-json can only be used with the `run` command.',
+		);
+		process.exit(1);
+	}
 
 	// --trust-directory is only respected with `run`, `review` and --acp.
 	// Surface a warning (rather than silently dropping) if the user passes it
@@ -1022,7 +1030,10 @@ async function main(): Promise<void> {
 	}
 
 	// Enforce exclusive stdout protocol constraints
-	if (outputFormat === 'json' && vscodeMode) {
+	if (
+		(outputFormat === 'json' || outputFormat === 'stream-json') &&
+		vscodeMode
+	) {
 		console.error('Error: --json cannot be combined with --vscode.');
 		process.exit(1);
 	}
@@ -1049,7 +1060,11 @@ async function main(): Promise<void> {
 		(!process.stdout.isTTY || ciDetected || stdinPiped);
 	// --json is a plain-shell protocol: the Ink runtime has no JSON output, so
 	// honouring the flag means taking the plain path even in a real terminal.
-	if (outputFormat === 'json' && isRunCommand && noPlainRequested) {
+	if (
+		(outputFormat === 'json' || outputFormat === 'stream-json') &&
+		isRunCommand &&
+		noPlainRequested
+	) {
 		console.error(
 			'Error: --json needs the plain shell and cannot be combined with --no-plain.',
 		);
@@ -1073,7 +1088,8 @@ async function main(): Promise<void> {
 		);
 		process.exit(1);
 	}
-	const plainForJson = outputFormat === 'json' && isRunCommand;
+	const plainForJson =
+		(outputFormat === 'json' || outputFormat === 'stream-json') && isRunCommand;
 	const plainForSchema = jsonSchema !== undefined && isRunCommand;
 	const plainMode =
 		plainRequested ||
@@ -1097,7 +1113,7 @@ async function main(): Promise<void> {
 	// --acp: Agent Client Protocol server mode for editor integration
 	const acpMode = args.includes('--acp');
 
-	if (outputFormat === 'json' && acpMode) {
+	if ((outputFormat === 'json' || outputFormat === 'stream-json') && acpMode) {
 		console.error('Error: --json cannot be combined with --acp.');
 		process.exit(1);
 	}

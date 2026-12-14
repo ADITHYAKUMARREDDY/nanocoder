@@ -85,7 +85,7 @@ export interface RunPlainShellOptions {
 	cliProvider?: string;
 	cliModel?: string;
 	trustDirectory: boolean;
-	outputFormat: 'text' | 'json';
+	outputFormat: 'text' | 'json' | 'stream-json';
 	continueRequested?: boolean;
 	resumeArg?: string;
 	saveSession?: boolean;
@@ -171,7 +171,17 @@ export async function runPlainShell(
 
 	const deps: RunPlainShellDeps = {...defaultDeps, ...options.deps};
 
-	const isJson = outputFormat === 'json';
+	const isStreamJson = outputFormat === 'stream-json';
+	const isJson = outputFormat === 'json' || isStreamJson;
+	const emitReport = (report: unknown) => {
+		if (isStreamJson) {
+			process.stdout.write(
+				`${JSON.stringify({type: 'result', ...(report as Record<string, unknown>)})}\n`,
+			);
+			return;
+		}
+		emitJsonReport(report);
+	};
 	const isStructured = jsonSchema !== undefined;
 	const collectedWarnings: string[] = [];
 	setMessageQueueSink((type, message) => {
@@ -199,7 +209,7 @@ export async function runPlainShell(
 			trust.recheck,
 		);
 		if (isJson) {
-			emitJsonReport({
+			emitReport({
 				kind: 'error',
 				exitCode: 1,
 				finalText: '',
@@ -235,7 +245,7 @@ export async function runPlainShell(
 	} catch (error) {
 		const formattedErr = formatError(error);
 		if (isJson) {
-			emitJsonReport({
+			emitReport({
 				kind: 'error',
 				exitCode: 1,
 				finalText: '',
@@ -265,7 +275,7 @@ export async function runPlainShell(
 	);
 	if (toolAccessError) {
 		if (isJson) {
-			emitJsonReport({
+			emitReport({
 				kind: 'error',
 				exitCode: 1,
 				finalText: '',
@@ -359,7 +369,7 @@ export async function runPlainShell(
 	if (promptGate.blocked) {
 		const message = promptGate.reason ?? 'Prompt blocked by a hook.';
 		if (isJson) {
-			emitJsonReport({
+			emitReport({
 				kind: 'error',
 				exitCode: 1,
 				finalText: '',
@@ -411,7 +421,7 @@ export async function runPlainShell(
 		} catch (error) {
 			const message = formatError(error);
 			if (isJson)
-				emitJsonReport({
+				emitReport({
 					kind: 'error',
 					exitCode: 1,
 					finalText: '',
@@ -516,6 +526,11 @@ export async function runPlainShell(
 
 	let outcome: PlainConversationOutcome;
 	try {
+		if (isStreamJson) {
+			process.stdout.write(
+				`${JSON.stringify({type: 'session_start', sessionId, model})}\n`,
+			);
+		}
 		conversationPromise = deps.runPlainConversation({
 			client,
 			toolManager,
@@ -650,7 +665,7 @@ export async function runPlainShell(
 			}),
 		};
 
-		emitJsonReport(report);
+		emitReport(report);
 
 		markReported();
 		setMessageQueueSink(null);

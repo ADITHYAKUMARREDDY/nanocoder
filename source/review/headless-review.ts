@@ -62,7 +62,7 @@ export interface HeadlessReviewOptions {
 	provider: string;
 	model: string;
 	tune?: TuneConfig;
-	outputFormat?: 'text' | 'json';
+	outputFormat?: 'text' | 'json' | 'stream-json';
 	tools?: ReviewFoundationTools;
 	/** Git and prompt seams for the one-shot tier. */
 	quickDependencies?: ReviewDependencies;
@@ -299,7 +299,7 @@ export interface HeadlessReviewCliOptions {
 	cliProvider?: string;
 	cliModel?: string;
 	trustDirectory: boolean;
-	outputFormat: 'text' | 'json';
+	outputFormat: 'text' | 'json' | 'stream-json';
 	signal?: AbortSignal;
 	deps?: Partial<HeadlessReviewCliDeps>;
 }
