@@ -203,6 +203,15 @@ const executeGetDiagnostics = async (
 	const lspManager = await getLSPManager();
 
 	if (!lspManager.isInitialized()) {
+		// A failed start leaves the manager uninitialized so it can be retried.
+		// Keep the recorded reason, including the server stderr, instead of
+		// reporting that no diagnostics source exists.
+		if (args.path) {
+			const reason = lspManager.getUnavailableReason(args.path);
+			if (reason) {
+				return `No diagnostics available for ${args.path}: ${reason}`;
+			}
+		}
 		return 'No diagnostics source available. Either connect VS Code with --vscode flag, or install a language server.';
 	}
 
