@@ -1,4 +1,4 @@
-import {mkdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {mkdirSync, rmSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'ava';
 import {render} from 'ink-testing-library';
@@ -1457,6 +1457,8 @@ test.serial('read_file returns the body again after the file changes', async t =
 		);
 
 		writeFileSync(filePath, 'second\n');
+		const now = Date.now() / 1000 + 2;
+		utimesSync(filePath, now, now);
 		const result = await readFileTool.tool.execute!(
 			{path: filePath},
 			{toolCallId: 'test', messages: []},
@@ -1564,6 +1566,8 @@ test.serial('read_file returns the new body after a symlinked file target change
 		t.true(second.includes('already in context'));
 
 		writeFileSync(targetPath, 'Build with: pnpm build\n');
+		const now = Date.now() / 1000 + 2;
+		utimesSync(targetPath, now, now);
 		const third = await readFileTool.tool.execute!(
 			{path: linkPath},
 			{toolCallId: 'test', messages: []},
