@@ -78,6 +78,20 @@ test('substituteEnvVars - empty env var falls back to default inside a URL', t =
 	delete process.env.LOCAL_LLM_URL;
 });
 
+test('substituteEnvVars - expands variables and nested defaults inside a default', t => {
+	process.env.HOME_Y = 'homey';
+	delete process.env.UNSET_X;
+	delete process.env.UNSET_Z;
+	t.deepEqual(
+		substituteEnvVars([
+			'${UNSET_X:-$HOME_Y}',
+			'${UNSET_X:-${UNSET_Z:-deep}}',
+		]),
+		['homey', 'deep'],
+	);
+	delete process.env.HOME_Y;
+});
+
 test('substituteEnvVars - braced and unbraced vars keep an empty value', t => {
 	process.env.EMPTY_VAR = '';
 	t.is(substituteEnvVars('[${EMPTY_VAR}]'), '[]');
@@ -317,9 +331,11 @@ test('substituteEnvVars - supports $$ escape in default values', t => {
 	t.is(result, 'pa$WORD');
 });
 
-test('substituteEnvVars - preserves $VAR in default values without expanding', t => {
+test('substituteEnvVars - expands $VAR inside a default value', t => {
+	process.env.NOT_EXPANDED = 'expanded';
 	const result = substituteEnvVars('${MISSING_VAR:-literal $NOT_EXPANDED}');
-	t.is(result, 'literal $NOT_EXPANDED');
+	t.is(result, 'literal expanded');
+	delete process.env.NOT_EXPANDED;
 });
 
 test('substituteEnvVars - prevents prototype pollution with __proto__ key', t => {
