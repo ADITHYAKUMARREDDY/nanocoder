@@ -9,7 +9,11 @@ import {extname, resolve} from 'path';
 import {fileURLToPath, pathToFileURL} from 'url';
 import {getSessionCwd} from '@/services/session-cwd';
 import {formatError} from '@/utils/error-formatter';
-import {notifyError, notifyInfo} from '@/utils/message-queue-core';
+import {
+	notifyError,
+	notifyInfo,
+	notifyWarning,
+} from '@/utils/message-queue-core';
 import {getShutdownManager} from '@/utils/shutdown';
 import {LSPClient, type LSPCrashInfo, LSPServerConfig} from './lsp-client';
 import {
@@ -177,7 +181,20 @@ export class LSPManager extends EventEmitter {
 			);
 		}
 
-		this.initialized = true;
+		const attempted = results.length > 0;
+		const anyStarted = results.some(result => result.success);
+		// An empty start list is a successful idle init. If every requested
+		// server failed, leave the manager uninitialized so callers can retry.
+		this.initialized = !attempted || anyStarted;
+		if (attempted && !anyStarted) {
+			notifyError(
+				'No language server started. Language features stay unavailable until a server starts.',
+			);
+		} else if (results.some(result => !result.success)) {
+			notifyWarning(
+				'Some language servers failed to start. Languages they cover may have no diagnostics.',
+			);
+		}
 		return results;
 	}
 
@@ -188,8 +205,13 @@ export class LSPManager extends EventEmitter {
 		for (const server of configured) {
 			if (!this.clients.has(server.name)) continue;
 			for (const lang of server.languages) {
-				if (!this.languageToServer.has(lang)) {
+				const owner = this.languageToServer.get(lang);
+				if (!owner) {
 					this.languageToServer.set(lang, server.name);
+				} else if (owner !== server.name) {
+					notifyWarning(
+						`Language "${lang}" is already handled by "${owner}"; "${server.name}" will not replace it.`,
+					);
 				}
 			}
 			this.markAvailable(
@@ -206,6 +228,13 @@ export class LSPManager extends EventEmitter {
 				new Set(this.languageToServer.keys()),
 			);
 			for (const lang of claimed) {
+				const owner = this.languageToServer.get(lang);
+				if (owner && owner !== server.name) {
+					notifyWarning(
+						`Language "${lang}" is already handled by "${owner}"; discovered server "${server.name}" will not replace it.`,
+					);
+					continue;
+				}
 				this.languageToServer.set(lang, server.name);
 			}
 			this.markAvailable(claimed);

@@ -308,6 +308,24 @@ test('LSPManager - initialize returns array of results', async t => {
 	t.true(Array.isArray(results));
 });
 
+test('LSPManager - stays uninitialized when every server fails to start', async t => {
+	const manager = new LSPManager();
+	const results = await manager.initialize({
+		autoDiscover: false,
+		servers: [
+			{
+				name: 'missing-server',
+				command: 'nanocoder-missing-language-server',
+				args: [],
+				languages: ['typescript'],
+			},
+		],
+	});
+
+	t.true(results.some(result => !result.success));
+	t.false(manager.isInitialized());
+});
+
 test('LSPManager - initialize sets initialized flag', async t => {
 	const manager = new LSPManager();
 	await manager.initialize({
