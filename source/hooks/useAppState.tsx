@@ -333,6 +333,9 @@ export function useAppState(
 	const [contextPercentUsed, setContextPercentUsed] = useState<number | null>(
 		null,
 	);
+	const [contextTokensUsed, setContextTokensUsed] = useState<number | null>(
+		null,
+	);
 	const [contextLimit, setContextLimit] = useState<number | null>(null);
 	// Whether the displayed context percentage is API-reported or estimated
 	const [contextSource, setContextSource] = useState<ContextSource | null>(
@@ -537,6 +540,7 @@ export function useAppState(
 			developmentModeRef,
 			tune,
 			contextPercentUsed,
+			contextTokensUsed,
 			contextLimit,
 			contextSource,
 			lastApiUsage,
@@ -593,6 +597,7 @@ export function useAppState(
 			setDevelopmentMode,
 			setTune,
 			setContextPercentUsed,
+			setContextTokensUsed,
 			setContextLimit,
 			setContextSource,
 			setLastApiUsage,
@@ -665,6 +670,7 @@ export function useAppState(
 			developmentMode,
 			tune,
 			contextPercentUsed,
+			contextTokensUsed,
 			contextLimit,
 			contextSource,
 			lastApiUsage,

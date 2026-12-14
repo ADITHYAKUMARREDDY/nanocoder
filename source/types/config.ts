@@ -907,12 +907,19 @@ export interface TrustedDirectoryRecord {
 	fingerprintVersion?: number;
 }
 
+export type ContextDisplay = 'percent' | 'tokens' | 'both';
+
 export interface UiPreferences {
 	/**
 	 * Maximum frames per second for Ink TUI rendering.
 	 * Accepted integer values from 1 through 60. Defaults to 30.
 	 */
 	maxFps?: number;
+	/**
+	 * Status bar context segment. `percent` keeps `ctx: 42%`, `tokens` shows
+	 * `ctx: 84k/200k`, and `both` shows the count with the percentage.
+	 */
+	contextDisplay?: ContextDisplay;
 }
 
 export interface UserPreferences {

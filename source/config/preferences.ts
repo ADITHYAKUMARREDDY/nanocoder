@@ -612,6 +612,32 @@ export function getMaxFps(preferences = loadPreferences()): number {
 	return getUiMaxFps(preferences) ?? DEFAULT_MAX_FPS;
 }
 
+export type ContextDisplayPreference = 'percent' | 'tokens' | 'both';
+
+/** Status bar context format. Unknown or missing values stay at percentage. */
+export function getContextDisplay(
+	preferences = loadPreferences(),
+): ContextDisplayPreference {
+	const value = preferences.nanocoder?.ui?.contextDisplay;
+	if (value === 'tokens' || value === 'both' || value === 'percent') {
+		return value;
+	}
+	return 'percent';
+}
+
+/** Cycle Appearance > Context display through percent, tokens, and both. */
+export function cycleContextDisplay(): ContextDisplayPreference {
+	const order: ContextDisplayPreference[] = ['percent', 'tokens', 'both'];
+	const next = order[(order.indexOf(getContextDisplay()) + 1) % order.length];
+	const preferences = loadPreferences();
+	preferences.nanocoder = {
+		...preferences.nanocoder,
+		ui: {...preferences.nanocoder?.ui, contextDisplay: next},
+	};
+	savePreferences(preferences);
+	return next;
+}
+
 function clamp(value: number, min: number, max: number): number {
 	return Math.min(max, Math.max(min, Math.round(value)));
 }

@@ -1,5 +1,6 @@
 import {Box, Text} from 'ink';
 import React from 'react';
+import {getContextDisplay} from '@/config/preferences';
 import {
 	TOKEN_THRESHOLD_CRITICAL_PERCENT,
 	TOKEN_THRESHOLD_WARNING_PERCENT,
@@ -46,6 +47,8 @@ interface StatusBarProps {
 	developmentMode: DevelopmentMode;
 	colors: ReturnType<typeof useTheme>['colors'];
 	contextPercentUsed: number | null;
+	contextTokensUsed?: number | null;
+	contextLimit?: number | null;
 	// Whether contextPercentUsed is API-reported ('api') or client-side
 	// estimated ('estimate'/null). Estimated values render with a leading '~'.
 	contextSource?: ContextSource | null;
@@ -67,6 +70,44 @@ interface StatusBarProps {
 	indentColumns?: number;
 }
 
+export function formatCompactTokenCount(tokens: number): string {
+	const value = Math.max(0, Math.round(tokens));
+	if (value >= 1_000_000) {
+		const scaled = value / 1_000_000;
+		return `${scaled >= 10 || Number.isInteger(scaled) ? Math.round(scaled) : scaled.toFixed(1).replace(/\.0$/, '')}M`;
+	}
+	if (value >= 1000) {
+		const scaled = value / 1000;
+		const text =
+			scaled >= 10 || Number.isInteger(scaled)
+				? String(Math.round(scaled))
+				: scaled.toFixed(1).replace(/\.0$/, '');
+		return `${text}k`;
+	}
+	return String(value);
+}
+
+function formatContextSegment(
+	percent: number,
+	prefix: string,
+	tokensUsed: number | null | undefined,
+	limit: number | null | undefined,
+): string {
+	const display = getContextDisplay();
+	const percentText = `${prefix}${percent}%`;
+	if (
+		display === 'percent' ||
+		tokensUsed == null ||
+		limit == null ||
+		limit <= 0
+	) {
+		return ` · ctx: ${percentText}`;
+	}
+	const counts = `${formatCompactTokenCount(tokensUsed)}/${formatCompactTokenCount(limit)}`;
+	if (display === 'tokens') return ` · ctx: ${counts}`;
+	return ` · ctx: ${counts} (${percentText})`;
+}
+
 function getContextColor(
 	percent: number,
 	colors: ReturnType<typeof useTheme>['colors'],
@@ -86,6 +127,8 @@ export const StatusBar = React.memo(
 		developmentMode,
 		colors,
 		contextPercentUsed,
+		contextTokensUsed,
+		contextLimit,
 		contextSource,
 		sessionName,
 		tune,
@@ -205,7 +248,12 @@ export const StatusBar = React.memo(
 			const savingExtraFull = savingSegment.length;
 			const ctxSegment =
 				contextPercentUsed !== null
-					? ` · ctx: ${ctxPrefix}${contextPercentUsed}%`
+					? formatContextSegment(
+							contextPercentUsed,
+							ctxPrefix,
+							contextTokensUsed,
+							contextLimit,
+						)
 					: '';
 			const sessionSeparator = sessionName ? ' · ' : '';
 			const editorSeparator = editorFileName ? ' · ' : '';

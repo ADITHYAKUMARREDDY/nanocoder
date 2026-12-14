@@ -729,6 +729,8 @@ export function InteractiveApp({
 							isBusy={cancellable}
 							developmentMode={appState.developmentMode}
 							contextPercentUsed={appState.contextPercentUsed}
+							contextTokensUsed={appState.contextTokensUsed}
+							contextLimit={appState.contextLimit}
 							contextSource={appState.contextSource}
 							sessionName={appState.sessionName || undefined}
 							compactToolCounts={appState.compactToolCounts}

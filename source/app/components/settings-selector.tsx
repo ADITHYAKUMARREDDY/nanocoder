@@ -5,7 +5,9 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {StyledTitle} from '@/components/ui/styled-title';
 import {getAppConfig, loadDefaultMode, reloadAppConfig} from '@/config/index';
 import {
+	cycleContextDisplay,
 	getAlternateScreen,
+	getContextDisplay,
 	getMouseReporting,
 	getNanocoderShape,
 	getNotificationsPreference,
@@ -149,6 +151,15 @@ function buildRowsForTab(
 					label: 'Nanocoder Shape',
 					value: getNanocoderShape() ?? DEFAULT_NANOCODER_SHAPE,
 					panel: 'nanocoder-shape',
+				},
+				{
+					kind: 'action',
+					id: 'context-display',
+					label: 'Context Display',
+					value: getContextDisplay(),
+					onAction: () => {
+						cycleContextDisplay();
+					},
 				},
 				{
 					kind: 'boolean',
@@ -647,6 +658,7 @@ export function SettingsSelector({
 		}
 		if (row.kind === 'action') {
 			row.onAction();
+			setVersion(v => v + 1);
 			return;
 		}
 		setOpenPanel(row.panel);

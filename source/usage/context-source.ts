@@ -3,6 +3,8 @@ import type {ApiUsage, ApiUsageSnapshot, ContextSource} from '@/types/core';
 export interface ContextUsageResult {
 	percent: number;
 	source: ContextSource;
+	/** Tokens the percentage was computed from. */
+	tokens: number;
 }
 
 function isFiniteNumber(value: number | undefined): value is number {
@@ -73,7 +75,7 @@ export function resolveContextUsage(params: {
 	// Guard the exported helper against a zero/invalid limit; callers normally
 	// pass a positive limit (the hook bails when it can't resolve one).
 	if (!(contextLimit > 0)) {
-		return {percent: 0, source: 'estimate'};
+		return {percent: 0, source: 'estimate', tokens: 0};
 	}
 
 	// The snapshot is only an anchor when it carries a usable numerator AND
@@ -90,11 +92,16 @@ export function resolveContextUsage(params: {
 		const total = apiTotal + Math.max(0, estimatedTailTokens);
 		const percent = Math.round((total / contextLimit) * 100);
 		// Only call it estimated when the tail actually changed what's shown.
-		return {percent, source: percent > apiPercent ? 'api+estimate' : 'api'};
+		return {
+			percent,
+			source: percent > apiPercent ? 'api+estimate' : 'api',
+			tokens: total,
+		};
 	}
 
 	return {
 		percent: Math.round((estimatedTotalTokens / contextLimit) * 100),
 		source: 'estimate',
+		tokens: estimatedTotalTokens,
 	};
 }

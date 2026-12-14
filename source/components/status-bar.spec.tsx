@@ -3,7 +3,7 @@ import {render} from 'ink-testing-library';
 import test from 'ava';
 import React from 'react';
 import stripAnsi from 'strip-ansi';
-import {StatusBar} from './status-bar';
+import {formatCompactTokenCount, StatusBar} from './status-bar';
 
 void React; // JSX runtime requires React in scope
 
@@ -194,6 +194,12 @@ test('StatusBar shows mode label in bold', t => {
 	const output = lastFrame();
 	// Bold is represented by ANSI escape codes, check for the label
 	t.regex(output!, /normal mode on/);
+});
+
+test('StatusBar formats compact token counts for the context display', t => {
+	t.is(formatCompactTokenCount(84000), '84k');
+	t.is(formatCompactTokenCount(200000), '200k');
+	t.is(formatCompactTokenCount(42), '42');
 });
 
 test('StatusBar shows context percentage when provided', t => {

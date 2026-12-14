@@ -441,6 +441,7 @@ export default function App({
 		contextLimit: appState.contextLimit,
 		lastApiUsage: appState.lastApiUsage,
 		setContextPercentUsed: appState.setContextPercentUsed,
+		setContextTokensUsed: appState.setContextTokensUsed,
 		setContextLimit: appState.setContextLimit,
 		setContextSource: appState.setContextSource,
 		developmentMode: appState.developmentMode,

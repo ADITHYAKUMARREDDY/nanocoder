@@ -74,6 +74,8 @@ export interface ChatInputProps {
 	isBusy: boolean;
 	developmentMode: DevelopmentMode;
 	contextPercentUsed: number | null;
+	contextTokensUsed?: number | null;
+	contextLimit?: number | null;
 	contextSource: ContextSource | null;
 	sessionName?: string;
 
@@ -159,6 +161,8 @@ export function ChatInput({
 	isBusy,
 	developmentMode,
 	contextPercentUsed,
+	contextTokensUsed,
+	contextLimit,
 	contextSource,
 	sessionName,
 	compactToolCounts,
@@ -317,6 +321,8 @@ export function ChatInput({
 					compactToolDisplay={compactToolDisplay}
 					developmentMode={developmentMode}
 					contextPercentUsed={contextPercentUsed}
+					contextTokensUsed={contextTokensUsed}
+					contextLimit={contextLimit}
 					contextSource={contextSource}
 					sessionName={sessionName}
 					tune={tune}

@@ -33,6 +33,7 @@ interface UseContextPercentageProps {
 	contextLimit: number | null;
 	lastApiUsage: ApiUsageSnapshot | null;
 	setContextPercentUsed: (value: number | null) => void;
+	setContextTokensUsed?: (value: number | null) => void;
 	setContextLimit: (value: number | null) => void;
 	setContextSource: (value: ContextSource | null) => void;
 	developmentMode?: DevelopmentMode;
@@ -51,6 +52,7 @@ export function useContextPercentage({
 	contextLimit,
 	lastApiUsage,
 	setContextPercentUsed,
+	setContextTokensUsed,
 	setContextLimit,
 	setContextSource,
 	developmentMode = 'normal',
@@ -67,6 +69,7 @@ export function useContextPercentage({
 			lastResolvedKeyRef.current = '';
 			setContextLimit(null);
 			setContextPercentUsed(null);
+			setContextTokensUsed?.(null);
 			setContextSource(null);
 			return;
 		}
@@ -84,6 +87,7 @@ export function useContextPercentage({
 			setContextLimit(limit);
 			if (!limit) {
 				setContextPercentUsed(null);
+				setContextTokensUsed?.(null);
 				setContextSource(null);
 			}
 		});
@@ -97,6 +101,7 @@ export function useContextPercentage({
 		currentProviderConfig,
 		setContextLimit,
 		setContextPercentUsed,
+		setContextTokensUsed,
 		setContextSource,
 	]);
 
@@ -107,6 +112,7 @@ export function useContextPercentage({
 	useEffect(() => {
 		if (!contextLimit) {
 			setContextPercentUsed(null);
+			setContextTokensUsed?.(null);
 			setContextSource(null);
 			return;
 		}
@@ -176,7 +182,7 @@ export function useContextPercentage({
 
 		// Anchor on API-reported usage and estimate only the fresh tail; fall back
 		// to the full client-side estimate when there's no usable snapshot.
-		const {percent, source} = resolveContextUsage({
+		const {percent, source, tokens} = resolveContextUsage({
 			estimatedTotalTokens: total,
 			estimatedTailTokens: tailTokens,
 			apiSnapshot: lastApiUsage,
@@ -184,6 +190,7 @@ export function useContextPercentage({
 			contextLimit,
 		});
 		setContextPercentUsed(percent);
+		setContextTokensUsed?.(tokens);
 		setContextSource(source);
 		// contextLimit is included to re-trigger calculation after async limit resolution
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,6 +202,7 @@ export function useContextPercentage({
 		streamingTokenCount,
 		lastApiUsage,
 		setContextPercentUsed,
+		setContextTokensUsed,
 		setContextSource,
 		tune,
 		developmentMode,

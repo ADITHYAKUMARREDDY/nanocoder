@@ -100,6 +100,8 @@ interface ChatProps {
 	compactToolDisplay?: boolean; // Current compact display state
 	developmentMode?: DevelopmentMode; // Current development mode
 	contextPercentUsed?: number | null; // Context window usage percentage
+	contextTokensUsed?: number | null;
+	contextLimit?: number | null;
 	contextSource?: ContextSource | null; // Whether ctx % is API-reported or estimated
 	sessionName?: string; // Optional session name for display
 	tune?: TuneConfig; // Model mode configuration
@@ -151,6 +153,8 @@ export default function UserInput({
 	compactToolDisplay = true,
 	developmentMode = 'normal',
 	contextPercentUsed,
+	contextTokensUsed,
+	contextLimit,
 	contextSource,
 	sessionName,
 	tune,
@@ -874,6 +878,8 @@ export default function UserInput({
 					developmentMode={developmentMode}
 					colors={colors}
 					contextPercentUsed={contextPercentUsed ?? null}
+					contextTokensUsed={contextTokensUsed ?? null}
+					contextLimit={contextLimit ?? null}
 					contextSource={contextSource ?? null}
 					sessionName={sessionName}
 					tune={tune}
@@ -1013,6 +1019,8 @@ export default function UserInput({
 					developmentMode={developmentMode}
 					colors={colors}
 					contextPercentUsed={contextPercentUsed ?? null}
+					contextTokensUsed={contextTokensUsed ?? null}
+					contextLimit={contextLimit ?? null}
 					contextSource={contextSource ?? null}
 					sessionName={sessionName}
 					tune={tune}

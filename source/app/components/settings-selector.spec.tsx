@@ -612,9 +612,9 @@ test('scroll indicator appears when items exceed the visible window', async t =>
 	const output = lastFrame();
 	t.truthy(output);
 	t.regex(output!, /more below/);
-	// The count, not just the label: a window showing 4 of 5 rows has exactly
-	// one hidden below it, so an off-by-one in the arithmetic still fails.
-	t.regex(output!, /1 more below/);
+	// The count, not just the label: a window showing 4 of 6 rows has exactly
+	// two hidden below it, so an off-by-one in the arithmetic still fails.
+	t.regex(output!, /2 more below/);
 
 	unmount();
 });
@@ -761,7 +761,7 @@ test('Ctrl+U in search focus clears the whole query', async t => {
 	t.falsy(plain.includes('theme'));
 	t.truthy(plain.includes('Search settings…'));
 	// Back to an empty query: every Appearance row is visible again.
-	t.truthy(plain.includes('Alternate Screen'));
+	t.truthy(plain.includes('Context Display'));
 
 	unmount();
 });
