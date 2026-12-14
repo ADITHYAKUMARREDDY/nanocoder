@@ -43,6 +43,25 @@ test('empty config file is valid', t => {
 	assertValid(t, 'empty object', {});
 });
 
+test('documented Tsubasa custom provider example matches the schema', t => {
+	assertValid(t, 'tsubasa custom provider', {
+		providers: [
+			{
+				name: 'Tsubasa',
+				baseUrl: 'https://api.tsubasa.sh/v1',
+				apiKey: 'your-tsubasa-api-key',
+				models: ['tsubasa-pro', 'tsubasa-fast'],
+				contextWindows: {
+					'tsubasa-pro': 32768,
+					'tsubasa-fast': 32768,
+				},
+				maxOutputTokens: 8192,
+				disableTools: true,
+			},
+		],
+	});
+});
+
 test('formatter match accepts a single glob or an array and requires a command', t => {
 	for (const match of ['**/*.ts', ['**/*.ts', '**/*.tsx']]) {
 		assertValid(t, 'formatter match', {nanocoder: {formatters: [

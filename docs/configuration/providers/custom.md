@@ -35,6 +35,27 @@ Custom providers support all [provider configuration fields](index.md#provider-c
 - `extraBody` - Additional request-body fields for OpenAI-compatible chat endpoints
 - `caCertPath` - Path to a PEM CA bundle for self-signed or privately issued TLS certificates
 
+## Tsubasa
+
+[Tsubasa](https://tsubasa.sh) exposes an OpenAI-compatible chat API. Configure it as a custom provider with its own key. Do not reuse an OpenAI key, and do not set an Anthropic SDK provider.
+
+```json
+{
+	"name": "Tsubasa",
+	"baseUrl": "https://api.tsubasa.sh/v1",
+	"apiKey": "your-tsubasa-api-key",
+	"models": ["tsubasa-pro", "tsubasa-fast"],
+	"contextWindows": {
+		"tsubasa-pro": 32768,
+		"tsubasa-fast": 32768
+	},
+	"maxOutputTokens": 8192,
+	"disableTools": true
+}
+```
+
+Both public aliases use a 32,768-token context. `maxOutputTokens` keeps a single reply within the 8,192-token output budget. `disableTools` is set because tool calling is not part of this configuration. The API key is a literal string unless you substitute it through the same environment-variable rules as other provider settings.
+
 ## Setup via Wizard
 
 Select "Custom Provider" in the `/settings providers` wizard to add one interactively. The wizard will prompt for:
