@@ -57,6 +57,12 @@ export class BoundedMap<K, V> {
 			}
 		}
 
+		// Map.set keeps an existing key in its original position. Delete first
+		// so an overwrite becomes the newest entry and is not evicted early.
+		if (this.map.has(key)) {
+			this.map.delete(key);
+		}
+
 		this.map.set(key, {
 			value,
 			timestamp: Date.now(),

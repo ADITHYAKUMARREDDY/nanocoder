@@ -307,3 +307,16 @@ test('BoundedMap - no TTL when ttl is 0 or undefined', async t => {
 	t.is(map1.get('a'), 1);
 	t.is(map2.get('b'), 2);
 });
+
+test('BoundedMap - overwriting a key moves it to the newest position', t => {
+	const map = new BoundedMap<string, number>({maxSize: 2});
+	map.set('a', 1);
+	map.set('b', 2);
+	map.set('a', 3);
+	map.set('c', 4);
+
+	t.is(map.get('a'), 3);
+	t.is(map.get('c'), 4);
+	t.is(map.get('b'), undefined);
+	t.deepEqual([...map.keys()], ['a', 'c']);
+});
