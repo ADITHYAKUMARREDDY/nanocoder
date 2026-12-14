@@ -151,6 +151,13 @@ test('inferToolProfile - cloud/unknown models default to full', t => {
 	t.is(inferToolProfile(''), 'full');
 });
 
+test('inferToolProfile - small cloud names without a size resolve to minimal', t => {
+	t.is(inferToolProfile('claude-3-haiku'), 'minimal');
+	t.is(inferToolProfile('gpt-4o-mini'), 'minimal');
+	t.is(inferToolProfile('gemini-2.0-flash'), 'minimal');
+	t.is(inferToolProfile('openrouter/generic-small'), 'minimal');
+});
+
 test('resolveToolProfile - passes through concrete profiles unchanged', t => {
 	t.is(resolveToolProfile('full', 'llama3.2:1b'), 'full');
 	t.is(resolveToolProfile('nano', 'gpt-4o'), 'nano');

@@ -28,12 +28,12 @@ Controls which tools the AI has access to.
 
 | Profile | Tools | Behaviour |
 |---------|-------|-----------|
-| **auto** (default) | Resolves to `full`, `minimal`, or `nano` from the active model id | Cloud/unknown models get `full`; models up to 15B parameters get a reduced profile automatically |
+| **auto** (default) | Resolves to `full`, `minimal`, or `nano` from the active model id | Cloud models with no size hint get `full`, except small names such as Haiku, mini, flash, and lite, which get `minimal`; models up to 15B parameters get a reduced profile automatically |
 | **full** | All registered tools including MCP servers | No filtering applied |
 | **minimal** | 11 core tools: `read_file`, `write_file`, `string_replace`, `edit_notebook`, `execute_bash`, `bash_output`, `kill_bash`, `find_files`, `search_file_contents`, `list_directory`, `agent` | Slim prompt and single-tool enforcement enabled automatically |
 | **nano** | 8 core tools: `read_file`, `diff_edit`, `edit_notebook`, `write_file`, `execute_bash`, `bash_output`, `kill_bash`, `search_file_contents` | Ultra-slim prompt, single-tool enforcement, AGENTS.md omitted by default |
 
-The **auto** profile is the default. It keeps the full tool surface for cloud models and model ids with no size hint, resolves models up to 15B parameters to `minimal`, and resolves models up to 4B parameters to `nano`. The status bar shows the resolved profile, for example `tune: minimal (auto)`.
+The **auto** profile is the default. It keeps the full tool surface for cloud models and model ids with no size hint, except small cloud names such as Haiku, mini, flash, and lite, which resolve to `minimal`. It also resolves models up to 15B parameters to `minimal`, and models up to 4B parameters to `nano`. The status bar shows the resolved profile, for example `tune: minimal (auto)`.
 
 > **What about tasks and walkthroughs?** `write_tasks` and `write_walkthrough` are part of the `full` profile only. Under `minimal` or `nano` the AI will not build a task list or record a completion walkthrough — that prompt and tool budget is spent on editing instead. `/tasks` still works for managing the list yourself. Plan mode is the exception: `write_plan` is added back on every profile so plan review works everywhere. See [Task Management](task-management.md) and [Development Modes](development-modes.md).
 

@@ -80,14 +80,23 @@ function modelParamsBillions(model: string): number | null {
 /**
  * Infer a concrete profile from the active model id.
  *
- * Small local models benefit from a slim tool set and prompt; large or
- * cloud-hosted models (no size hint in the id) get the full surface.
+ * Small local models benefit from a slim tool set and prompt. Cloud ids with
+ * no parameter count stay on the full surface unless the name marks a small
+ * model, which otherwise receives every tool and can overflow a small context.
  */
+function looksLikeSmallCloudModel(model: string): boolean {
+	return /(?:^|[^a-z0-9])(haiku|mini|small|flash|lite|nano|tiny)(?:$|[^a-z0-9])/i.test(
+		model,
+	);
+}
+
 export function inferToolProfile(model?: string): ConcreteProfile {
 	if (!model) return 'full';
 
 	const params = modelParamsBillions(model);
-	if (params === null) return 'full'; // cloud / unknown — assume capable
+	if (params === null) {
+		return looksLikeSmallCloudModel(model) ? 'minimal' : 'full';
+	}
 	if (params <= 4) return 'nano';
 	if (params <= 15) return 'minimal';
 	return 'full';
