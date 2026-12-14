@@ -558,7 +558,7 @@ async function main(): Promise<void> {
 	let cliProfile: string | undefined;
 	const profileArgIndex = findCliFlag(
 		'--profile',
-		value => Boolean(value) && !value!.startsWith('-'),
+		value => Boolean(value) && !value?.startsWith('-'),
 	);
 	const profileValue =
 		profileArgIndex === -1
