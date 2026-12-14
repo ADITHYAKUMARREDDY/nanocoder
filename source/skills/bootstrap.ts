@@ -208,15 +208,20 @@ function kindOf(skill: Skill): 'command' | 'agent' | 'tool' {
 	return 'tool';
 }
 
+/** Map a command source onto skill priority without treating unknown sources as project. */
+export function commandSourcePriority(
+	source: string | undefined,
+): SkillPriority {
+	if (source === 'personal') return 'personal';
+	if (source === 'built-in') return 'built-in';
+	if (source === 'project' || source === undefined) return 'project';
+	return 'built-in';
+}
+
 function synthesizeCommandSkills(loader: CustomCommandLoader): Skill[] {
 	const out: Skill[] = [];
 	for (const command of loader.getAllCommands()) {
-		const priority: SkillPriority =
-			command.source === 'project'
-				? 'project'
-				: command.source === 'personal'
-					? 'personal'
-					: 'project';
+		const priority = commandSourcePriority(command.source);
 		out.push(
 			commandToSkill(command, {
 				filePath: command.path,
