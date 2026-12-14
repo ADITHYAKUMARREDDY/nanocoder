@@ -49,6 +49,7 @@ function createMockFetch(
 			status,
 			statusText: status === 200 ? 'OK' : 'Error',
 			json: async () => data,
+			text: async () => JSON.stringify(data),
 		} as Response;
 	}) as typeof fetch;
 }
@@ -469,6 +470,7 @@ test('checkForUpdates: handles malformed JSON response', async t => {
 			json: async () => {
 				throw new Error('Invalid JSON');
 			},
+			text: async () => '<html>not json</html>',
 		} as unknown as Response;
 	}) as typeof fetch;
 

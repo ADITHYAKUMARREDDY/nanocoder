@@ -49,7 +49,18 @@ async function fetchLatestVersion(): Promise<string | null> {
 			throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 		}
 
-		const data = (await response.json()) as NpmRegistryResponse;
+		const body = await response.text();
+		let data: NpmRegistryResponse;
+		try {
+			data = JSON.parse(body) as NpmRegistryResponse;
+		} catch {
+			// A proxy, captive portal, or registry error page is not an update.
+			// Leave the launch screen alone instead of warning about the body.
+			getLogger().debug(
+				'Latest-version response was not JSON; skipping the update check',
+			);
+			return null;
+		}
 		if (typeof data.version !== 'string' || data.version.length === 0) {
 			throw new Error('Registry response did not contain a version');
 		}
